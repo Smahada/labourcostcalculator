@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Kalkulator Labour Cost</title>
+<meta name="claude:search" content="Kalkulator labour cost harian untuk outlet. Pengguna memilih tanggal lewat kalender, mengisi branch secara manual, omzet, jam kerja SPV, TL, DW, freelance dan lembur, lalu melihat total labour cost dan persentasenya terhadap omzet. Tampilan hijau tua dengan kartu putih, mirip form Input/Edit Sales dan Jam Kerja.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f7f4ec;--card:#fff;--ink:#16241c;--mute:#5d6b62;--line:#e1ddd0;--green:#174d3a;--lime:#b8e06a;--soft:#f0f5e4;--warn:#9a5b00;--warnbg:#fff3d6;--field:#fff;--sum-ink:#fff;--sum-mute:#b9d3c6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101712;--card:#18221b;--ink:#eef3ec;--mute:#9db0a4;--line:#2b3a30;--green:#0e2e22;--soft:#1f2c22;--warn:#ffd98a;--warnbg:#3a2d10;--field:#101712}}
+:root[data-theme="dark"]{--bg:#101712;--card:#18221b;--ink:#eef3ec;--mute:#9db0a4;--line:#2b3a30;--green:#0e2e22;--soft:#1f2c22;--warn:#ffd98a;--warnbg:#3a2d10;--field:#101712}
+html{color-scheme:light dark;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px}
+h1{font-size:30px;font-weight:800;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:18px;font-weight:800;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:20px}
+label{display:block;font-size:12.5px;font-weight:600;margin:0 0 5px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--lime);outline-offset:1px}
+.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.hint{font-size:12px;color:var(--mute);margin:4px 0 0}
+.btn{font:inherit;font-weight:800;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--green);color:#fff}
+.btn.lime{background:var(--lime);color:#16301f}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.live{display:flex;gap:18px;flex-wrap:wrap;margin:6px 0 14px;font-weight:600}
+.live b{font-weight:800}
+.warn{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:12px;display:none}
+.summary{background:var(--green);color:var(--sum-ink);border-radius:22px;padding:22px;position:sticky;top:calc(12px + env(safe-area-inset-top,0px));border:1px solid var(--line)}
+.summary h2{color:#fff}
+.summary .m{color:var(--sum-mute);font-size:13px}
+.big{font-size:30px;font-weight:800;margin:2px 0 14px}
+.pct{font-size:42px;font-weight:800;color:var(--lime);line-height:1.1}
+.summary hr{border:0;border-top:1px solid rgba(255,255,255,.18);margin:14px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:2px 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:13.5px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.tag{display:inline-block;border-radius:99px;padding:1px 9px;font-weight:800;font-size:12.5px;background:var(--soft)}
+.tag.hi{background:var(--warnbg);color:var(--warn)}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.formula{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:800}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.summary{position:static}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Kalkulator Labour Cost</h1>
+<p class="sub">Catat jam kerja tiap hari, lalu lihat labour cost dan persentasenya terhadap omzet secara otomatis.</p>
+<div class="grid">
+<div>
+ <div class="card">
+  <details>
+   <summary>Tarif per jam dan aturan lembur</summary>
+   <div class="row" style="margin-top:14px">
+    <div><label for="rSPV">Gaji/jam SPV (Rp)</label><input id="rSPV" type="number" min="0" value="18874"></div>
+    <div><label for="rTL">Gaji/jam TL (Rp)</label><input id="rTL" type="number" min="0" value="14603"></div>
+    <div><label for="rDW">Gaji/jam DW (Rp)</label><input id="rDW" type="number" min="0" value="14603"></div>
+    <div><label for="rFL">Gaji/jam FL (Rp)</label><input id="rFL" type="number" min="0" value="14603"></div>
+   </div>
+   <div class="row">
+    <div><label for="cSPV">Batas jam normal SPV / hari</label><input id="cSPV" type="number" min="0" value="8"></div>
+    <div><label for="cTL">Batas jam normal TL / hari</label><input id="cTL" type="number" min="0" value="8"></div>
+    <div><label for="cDW">Batas jam normal DW / hari</label><input id="cDW" type="number" min="0" value="40"></div>
+    <div><label for="mult">Pengali tarif lembur</label><input id="mult" type="number" min="1" step="0.1" value="1.5"></div>
+   </div>
+   <p class="hint">Jam yang melewati batas normal otomatis dihitung lembur dengan tarif level itu × pengali. Kolom Lembur (jam) yang diisi manual memakai tarif DW × pengali. Tarif dan batas berlaku untuk semua entri; ubah di sini bila berbeda per branch.</p>
+  </details>
+ </div>
+
+ <div class="card">
+  <h2 id="formTitle">Input / Edit Sales &amp; Jam Kerja</h2>
+  <p class="hint" id="rateLine" style="margin:0 0 14px"></p>
+  <div class="row" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">
+   <div><label for="tgl">Tanggal</label><input id="tgl" type="date"></div>
+   <div><label for="branch">Branch</label><input id="branch" type="text" list="branches" placeholder="Pilih dari daftar atau ketik manual" autocomplete="off"><datalist id="branches"></datalist></div>
+   <div><label for="omzet">Omzet sales / subtotal (Rp)</label><input id="omzet" type="number" min="0" placeholder="Contoh: 3500000"></div>
+  </div>
+  <div class="panel">
+   <div class="row" style="margin:0 0 12px">
+    <div><label for="hSPV">Jam kerja SPV</label><input id="hSPV" type="number" min="0" step="0.5" value="0"></div>
+    <div><label for="hTL">Jam kerja TL</label><input id="hTL" type="number" min="0" step="0.5" value="0"></div>
+    <div><label for="hDW">Jam kerja DW</label><input id="hDW" type="number" min="0" step="0.5" value="0"></div>
+    <div><label for="lem">Lembur (jam)</label><input id="lem" type="number" min="0" step="0.5" value="0"></div>
+   </div>
+   <div class="row" style="margin:0">
+    <div><label for="f4">FL4 (4 jam)</label><input id="f4" type="number" min="0" value="0"></div>
+    <div><label for="f5">FL5 (5 jam)</label><input id="f5" type="number" min="0" value="0"></div>
+    <div><label for="f6">FL6 (6 jam)</label><input id="f6" type="number" min="0" value="0"></div>
+    <div><label for="f7">FL7 (7 jam)</label><input id="f7" type="number" min="0" value="0"></div>
+   </div>
+   <p class="hint">FL4–FL7 diisi jumlah orang freelance untuk shift 4, 5, 6, atau 7 jam.</p>
+  </div>
+  <div><label for="cat">Catatan hari ini</label><textarea id="cat" rows="2" placeholder="Contoh: ada event, 1 DW izin, hujan seharian"></textarea></div>
+  <div class="live" id="live" style="margin-top:14px"></div>
+  <div class="warn" id="warn"></div>
+  <div class="actions">
+   <button class="btn" id="save" type="button">Simpan hari ini</button>
+   <button class="btn ghost" id="cancel" type="button" style="display:none">Batal edit</button>
+   <span class="hint" id="msg" role="status"></span>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="actions" style="justify-content:space-between;margin-bottom:10px">
+   <h2 style="margin:0">Catatan harian</h2>
+   <div style="min-width:200px"><label for="filter" style="display:none">Filter branch</label><select id="filter"><option value="">Semua branch</option></select></div>
+  </div>
+  <div class="scroll"><table>
+   <thead><tr><th>Tanggal</th><th>Branch</th><th class="n">Omzet</th><th class="n">Jam</th><th class="n">Lembur</th><th class="n">Labour cost</th><th class="n">Labour %</th><th>Catatan</th><th></th></tr></thead>
+   <tbody id="rows"></tbody>
+  </table></div>
+  <div class="empty" id="empty">Belum ada catatan. Isi form di atas lalu pilih Simpan hari ini.</div>
+ </div>
+ <p class="formula">Labour cost = jam kerja × gaji per jam, ditambah lembur. Labour cost % = total labour cost ÷ omzet × 100%.</p>
+</div>
+
+<aside class="summary" aria-live="polite">
+ <h2>Ringkasan labour</h2>
+ <div class="m" id="scope">Semua branch</div>
+ <hr>
+ <div class="m">Total labour cost</div><div class="big" id="sCost">Rp 0</div>
+ <div class="m">Total omzet</div><div class="big" style="font-size:20px" id="sOm">Rp 0</div>
+ <div class="m">Labour %</div><div class="pct" id="sPct">0,00%</div>
+ <hr>
+ <div class="kv"><span>Hari tercatat</span><b id="sDays">0</b></div>
+ <div class="kv"><span>Biaya reguler</span><b id="sReg">Rp 0</b></div>
+ <div class="kv"><span>Biaya lembur</span><b id="sOt">Rp 0</b></div>
+ <div class="kv"><span>Total jam kerja</span><b id="sHrs">0</b></div>
+ <hr>
+ <button class="btn lime" id="reset" type="button" style="width:100%">Hapus semua catatan</button>
+ <p class="m" id="rmsg" style="margin:8px 0 0"></p>
+</aside>
+</div>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var nf=new Intl.NumberFormat("id-ID",{maximumFractionDigits:0});
+var rp=function(v){return "Rp "+nf.format(Math.round(v))};
+var pc=function(v){return v.toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+"%"};
+var num=function(id){var v=parseFloat($(id).value);return isNaN(v)||v<0?0:v};
+var entries=[],editId=null,KEY="labour-entries-v1",SKEY="labour-settings-v1";
+var SET=["rSPV","rTL","rDW","rFL","cSPV","cTL","cDW","mult"];
+var PRESET=["012 Sukorame","024 Lontar","030 Klampis Ngasem","031 Tambakrejo","033 Gunung Anyar Lor","034 Menanggal","035 Putat Jaya","036 Magersari/Sidokumpul","084 Kanigaran","085 Kebonsari"];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmtDate(d){var p=d.split("-");return p[2]+"/"+p[1]+"/"+p[0]}
+function load(){
+ try{var e=localStorage.getItem(KEY);if(e)entries=JSON.parse(e)||[]}catch(x){}
+ try{var s=JSON.parse(localStorage.getItem(SKEY)||"{}");SET.forEach(function(k){if(s[k]!=null)$(k).value=s[k]})}catch(x){}
+}
+function persist(){
+ try{localStorage.setItem(KEY,JSON.stringify(entries))}catch(x){}
+ try{var s={};SET.forEach(function(k){s[k]=$(k).value});localStorage.setItem(SKEY,JSON.stringify(s))}catch(x){}
+}
+function rates(){return{spv:num("rSPV"),tl:num("rTL"),dw:num("rDW"),fl:num("rFL"),cs:num("cSPV"),ct:num("cTL"),cd:num("cDW"),m:Math.max(1,num("mult")||1)}}
+function calc(e){
+ var r=rates(),ot=0,reg=0,hrs=0,otH=0;
+ [[e.hSPV,r.cs,r.spv],[e.hTL,r.ct,r.tl],[e.hDW,r.cd,r.dw]].forEach(function(a){
+  var n=Math.min(a[0],a[1]),x=Math.max(0,a[0]-a[1]);
+  reg+=n*a[2];ot+=x*a[2]*r.m;hrs+=a[0];otH+=x;
+ });
+ var fh=4*e.f4+5*e.f5+6*e.f6+7*e.f7;
+ reg+=fh*r.fl;hrs+=fh;
+ ot+=e.lem*r.dw*r.m;hrs+=e.lem;otH+=e.lem;
+ return{reg:reg,ot:ot,cost:reg+ot,hrs:hrs,otH:otH};
+}
+function read(){return{hSPV:num("hSPV"),hTL:num("hTL"),hDW:num("hDW"),lem:num("lem"),f4:num("f4"),f5:num("f5"),f6:num("f6"),f7:num("f7")}}
+function live(){
+ var e=read(),c=calc(e),om=num("omzet"),r=rates();
+ $("rateLine").textContent=($("branch").value||"Tarif aktif")+": SPV "+rp(r.spv)+"/jam · TL/DW/FL "+rp(r.dw)+"/jam";
+ $("live").innerHTML="<span>Labour cost: <b>"+rp(c.cost)+"</b></span><span>Lembur: <b>"+rp(c.ot)+"</b> ("+nf.format(c.otH)+" jam)</span><span>Labour %: <b>"+(om>0?pc(c.cost/om*100):"–")+"</b></span>";
+ var w=[];
+ if(e.hSPV>r.cs)w.push("SPV "+nf.format(e.hSPV-r.cs)+" jam");
+ if(e.hTL>r.ct)w.push("TL "+nf.format(e.hTL-r.ct)+" jam");
+ if(e.hDW>r.cd)w.push("DW "+nf.format(e.hDW-r.cd)+" jam");
+ $("warn").style.display=w.length?"block":"none";
+ $("warn").textContent=w.length?"Melewati batas jam normal, otomatis dihitung lembur: "+w.join(", ")+".":"";
+}
+function render(){
+ var f=$("filter").value;
+ var br=[];entries.forEach(function(e){if(br.indexOf(e.branch)<0)br.push(e.branch)});
+ br.sort();
+ var opts=PRESET.slice();br.forEach(function(b){if(opts.indexOf(b)<0)opts.push(b)});
+ $("branches").innerHTML=opts.map(function(b){return '<option value="'+esc(b)+'">'}).join("");
+ var cur=$("filter").value;
+ $("filter").innerHTML='<option value="">Semua branch</option>'+br.map(function(b){return '<option value="'+esc(b)+'"'+(b===cur?" selected":"")+">"+esc(b)+"</option>"}).join("");
+ if(br.indexOf(cur)<0){f="";$("filter").value=""}
+ var list=entries.filter(function(e){return !f||e.branch===f}).sort(function(a,b){return a.tgl<b.tgl?1:a.tgl>b.tgl?-1:0});
+ var T={cost:0,om:0,reg:0,ot:0,hrs:0};
+ $("rows").innerHTML=list.map(function(e){
+  var c=calc(e),p=e.omzet>0?c.cost/e.omzet*100:null;
+  T.cost+=c.cost;T.om+=e.omzet;T.reg+=c.reg;T.ot+=c.ot;T.hrs+=c.hrs;
+  return "<tr><td>"+fmtDate(e.tgl)+"</td><td>"+esc(e.branch)+'</td><td class="n">'+rp(e.omzet)+'</td><td class="n">'+nf.format(c.hrs)+'</td><td class="n">'+nf.format(c.otH)+' jam</td><td class="n">'+rp(c.cost)+'</td><td class="n"><span class="tag">'+(p==null?"–":pc(p))+"</span></td><td>"+esc(e.cat||"")+'</td><td class="n"><button class="btn ghost sm" data-e="'+e.id+'">Edit</button> <button class="btn ghost sm" data-d="'+e.id+'">Hapus</button></td></tr>';
+ }).join("");
+ $("empty").style.display=list.length?"none":"block";
+ $("scope").textContent=f||"Semua branch";
+ $("sCost").textContent=rp(T.cost);$("sOm").textContent=rp(T.om);
+ $("sPct").textContent=T.om>0?pc(T.cost/T.om*100):"0,00%";
+ $("sDays").textContent=list.length;$("sReg").textContent=rp(T.reg);$("sOt").textContent=rp(T.ot);$("sHrs").textContent=nf.format(T.hrs)+" jam";
+}
+function clearForm(keepBranch){
+ ["hSPV","hTL","hDW","lem","f4","f5","f6","f7"].forEach(function(i){$(i).value=0});
+ $("omzet").value="";$("cat").value="";
+ if(!keepBranch)$("branch").value="";
+ editId=null;$("formTitle").textContent="Input / Edit Sales & Jam Kerja";$("save").textContent="Simpan hari ini";$("cancel").style.display="none";
+}
+function msg(t){$("msg").textContent=t;setTimeout(function(){$("msg").textContent=""},3500)}
+$("save").onclick=function(){
+ var b=$("branch").value.trim();
+ if(!$("tgl").value){msg("Pilih tanggal dulu.");$("tgl").focus();return}
+ if(!b){msg("Isi nama branch dulu.");$("branch").focus();return}
+ var e=read();e.tgl=$("tgl").value;e.branch=b;e.omzet=num("omzet");e.cat=$("cat").value.trim();
+ var dup=entries.filter(function(x){return x.tgl===e.tgl&&x.branch.toLowerCase()===b.toLowerCase()&&x.id!==editId})[0];
+ if(dup){editId=dup.id;msg("Tanggal dan branch ini sudah ada, data lama diperbarui.")}
+ if(editId){e.id=editId;entries=entries.map(function(x){return x.id===editId?e:x})}
+ else{e.id=Date.now();entries.push(e);msg("Tersimpan.")}
+ persist();clearForm(true);render();live();
+};
+$("cancel").onclick=function(){clearForm(true);live()};
+$("rows").onclick=function(ev){
+ var t=ev.target,ed=t.getAttribute("data-e"),de=t.getAttribute("data-d");
+ if(ed){var e=entries.filter(function(x){return String(x.id)===ed})[0];if(!e)return;
+  editId=e.id;$("tgl").value=e.tgl;$("branch").value=e.branch;$("omzet").value=e.omzet||"";$("cat").value=e.cat||"";
+  ["hSPV","hTL","hDW","lem","f4","f5","f6","f7"].forEach(function(i){$(i).value=e[i]});
+  $("formTitle").textContent="Edit catatan "+fmtDate(e.tgl);$("save").textContent="Simpan perubahan";$("cancel").style.display="";
+  live();window.scrollTo({top:0,behavior:"smooth"})}
+ if(de){entries=entries.filter(function(x){return String(x.id)!==de});persist();render()}
+};
+var armed=false;
+$("reset").onclick=function(){
+ if(!entries.length){$("rmsg").textContent="Belum ada catatan.";return}
+ if(!armed){armed=true;$("rmsg").textContent="Klik sekali lagi untuk menghapus semua catatan.";setTimeout(function(){armed=false;$("rmsg").textContent=""},4000);return}
+ entries=[];armed=false;$("rmsg").textContent="Semua catatan dihapus.";persist();clearForm(false);render();live();
+};
+$("filter").onchange=render;
+document.querySelectorAll("input,textarea").forEach(function(el){el.addEventListener("input",function(){live();if(SET.indexOf(el.id)>=0){persist();render()}})});
+var d=new Date();$("tgl").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+load();render();live();
+</script>
+</body>
+</html>
